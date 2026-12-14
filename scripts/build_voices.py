@@ -44,11 +44,8 @@ PAGE_URL = "https://fund.keiolacrosse.com/voices/"
 FORM_URL = ("https://forms.cloud.microsoft/Pages/ResponsePage.aspx?"
             "id=0QaieAvhGE2PbSGoTkztRKd54a_JBv9DjjHvS0Lkh0tUMllTVzlHUjRIUDM2SUdTWkxLUE9KSTRUMSQlQCN0PWcu")
 
-CATEGORY = {
-    "genneki": ("現役", "cat-genneki"),
-    "shidou":  ("指導陣", "cat-shidou"),
-    "ob":      ("OB・OG", "cat-ob"),
-}
+# 種類。画面には出していない（バッジは廃止し、肩書 meta で伝える）が、記録用に必須にしてある
+CATEGORIES = ("genneki", "shidou", "ob")
 
 _parser = budoux.load_default_japanese_parser()
 
@@ -134,8 +131,21 @@ def body_html(text: str) -> str:
             buf.append(f'<span class="nb">{html_mod.escape(line[st:en])}</span>')
             pos = en
         buf.append(html_mod.escape(line[pos:]))
-        out_lines.append("".join(buf))
+        out = "".join(buf)
+        out_lines.append(hang_open_bracket(out) if line.startswith("「") else out)
     return "<br>".join(out_lines)
+
+
+def hang_open_bracket(out: str) -> str:
+    """行頭の「「」だけを左の余白にぶら下げる（CSS の .hang）。
+
+    「 は全角幅の左半分が空白の字なので、行頭に置くと、次の行より半角ぶん右から
+    始まったように見える。ぶら下げれば「全」の字が他の行の頭と揃う。
+    """
+    for head in ("「", '<span class="nb">「'):
+        if out.startswith(head):
+            return head[:-1] + '<span class="hang">「</span>' + out[len(head):]
+    return out
 
 
 def jp_date(iso: str) -> str:
@@ -158,7 +168,6 @@ def read_tokens() -> str:
 
 
 def render_tile(v: dict) -> str:
-    label, cls = CATEGORY.get(v["category"], ("", ""))
     if v.get("photo"):
         # 見出し横と同じ4:5の画像を使い回す。正方形のタイルには CSS の
         # object-position で顔の高さを出しているので、別途正方形を書き出さない
@@ -170,15 +179,13 @@ def render_tile(v: dict) -> str:
     return f'''        <a class="tile" href="#{v["id"]}">
           <span class="tile-img">{img}</span>
           <span class="tile-body">
-            <span class="badge {cls}">{label}</span>
-            <b>{html_mod.escape(v["name"])}</b>
             <span class="tile-meta">{wbr(v["meta"])}</span>
+            <b>{html_mod.escape(v["name"])}</b>
           </span>
         </a>'''
 
 
 def render_voice(v: dict, index: int) -> str:
-    label, cls = CATEGORY.get(v["category"], ("", ""))
     num = f"{index:02d}"
 
     if v.get("photo"):
@@ -223,7 +230,6 @@ def render_voice(v: dict, index: int) -> str:
         <span class="v-num">{num}</span>
         <p class="v-headline">「{wbr(v["headline"])}」</p>
         <p class="v-name">
-          <span class="badge {cls}">{label}</span>
           <span class="v-meta">{wbr(v["meta"])}</span>
           <b>{html_mod.escape(v["name"])}</b>
           {sub}
@@ -270,7 +276,7 @@ def main() -> int:
         if lack:
             print(f"[中止] voices の{i}件目（{v.get('name', '名前なし')}）に {', '.join(lack)} がありません")
             return 1
-        if v["category"] not in CATEGORY:
+        if v["category"] not in CATEGORIES:
             print(f"[中止] {v['name']} の category「{v['category']}」は genneki / shidou / ob のどれかにしてください")
             return 1
         if not re.fullmatch(r"[a-z0-9-]+", v["id"]):
@@ -290,7 +296,7 @@ def main() -> int:
 
     page = PAGE_TEMPLATE.format(
         tokens=tokens, tiles=tiles, blocks=blocks,
-        page_url=PAGE_URL, form_url=FORM_URL, count=len(voices))
+        page_url=PAGE_URL, form_url=FORM_URL)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(page, encoding="utf-8")

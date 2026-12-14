@@ -6,7 +6,7 @@ build_voices.py から読み込まれる。ロジックと分けてあるのは�
 この文字列が長く、Python のコードに混ぜると読みにくくなるため。
 
 {tokens} には site/index.html の :root がそのまま入る（配色を二重管理しない）。
-{tiles} {blocks} {form_url} {page_url} {count} を build_voices.py が埋める。
+{tiles} {blocks} {form_url} {page_url} を build_voices.py が埋める。
 CSS の波括弧は format() に食われないよう {{ }} で二重にしてある。
 """
 
@@ -221,16 +221,8 @@ a:focus-visible, button:focus-visible{{ outline:3px solid var(--gold); outline-o
 }}
 .tile-body{{ display:flex; flex-direction:column; gap:5px; min-width:0; }}
 .tile-body b{{ font-family:var(--mincho); font-size:19px; color:#fff; letter-spacing:.06em; font-weight:600; }}
-.tile-meta{{ font-size:13.5px; line-height:1.6; color:var(--on-dark-mute); }}
-
-.badge{{
-  display:inline-block; align-self:flex-start;
-  font-family:var(--gothic); font-size:12.5px; font-weight:700; letter-spacing:.1em;
-  padding:3px 10px; border-radius:2px; line-height:1.7; white-space:nowrap;
-}}
-.cat-genneki{{ background:rgba(200,162,75,.18); color:var(--gold-2); border:1px solid var(--line-dark); }}
-.cat-shidou{{ background:rgba(21,15,114,.55); color:#CFCAF5; border:1px solid rgba(170,160,235,.45); }}
-.cat-ob{{ background:rgba(233,237,246,.1); color:var(--on-dark); border:1px solid rgba(233,237,246,.3); }}
+/* 肩書は名前の上。金色にして、名前と並べたとき先に目に入るようにする */
+.tile-meta{{ font-size:13.5px; line-height:1.6; color:var(--gold-2); letter-spacing:.04em; }}
 
 /* ===== 1人分：写真と掲げる言葉（暗い面） ===== */
 .v-head{{ padding:clamp(56px,7vw,86px) 0; }}
@@ -263,11 +255,20 @@ a:focus-visible, button:focus-visible{{ outline:3px solid var(--gold); outline-o
   font-size:clamp(30px,4.6vw,52px); line-height:1.45; letter-spacing:.04em;
   margin:0 0 26px; color:#fff; text-wrap:balance;
   word-break:keep-all; overflow-wrap:break-word;
+  /* 行頭の「「」を左の余白にぶら下げる。「 は全角幅の左半分が空白なので、
+     そのままだと1行目だけ半角ぶん右から始まり、2行目以降・番号・名前と頭が揃わない。
+     1.04em = 「 の幅 1em ＋ 字間 .04em */
+  text-indent:-1.04em;
 }}
-.v-name{{ display:flex; flex-wrap:wrap; align-items:baseline; gap:10px 16px; margin:0; }}
-.v-name .v-meta{{ font-size:15.5px; color:var(--on-dark-mute); letter-spacing:.04em; }}
+/* 肩書（2026年度 男子部副将 など）は独立した1行にして、金色で大きめに出す */
+.v-name{{ display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 18px; margin:0; }}
+.v-name .v-meta{{
+  flex:0 0 100%;
+  font-size:clamp(17px,2vw,20px); font-weight:600; line-height:1.6;
+  color:var(--gold-2); letter-spacing:.08em;
+}}
 .v-name b{{ font-family:var(--mincho); font-size:clamp(21px,2.6vw,27px); color:#fff; letter-spacing:.1em; font-weight:600; }}
-.v-name .v-sub{{ font-size:14.5px; color:var(--gold-2); letter-spacing:.06em; }}
+.v-name .v-sub{{ font-size:15px; color:var(--on-dark-mute); letter-spacing:.06em; }}
 
 /* ===== 1人分：本文（明るい面。ここを読ませる） ===== */
 .v-body{{ padding:clamp(48px,6vw,76px) 0 clamp(56px,7vw,84px); }}
@@ -284,6 +285,8 @@ a:focus-visible, button:focus-visible{{ outline:3px solid var(--gold); outline-o
 }}
 /* 「慶應ラクロス」「FINAL4」「OB・OG」などを割らせない */
 .nb{{ white-space:nowrap; }}
+/* 行頭の「「」を左の余白にぶら下げ、「全」などの字を他の行の頭に揃える（1.04em は見出しと同じ理由） */
+.hang{{ margin-left:-1.04em; }}
 .v-text p:last-child{{ margin-bottom:0; }}
 .v-date{{ margin:2.2em 0 0; font-size:14.5px; color:var(--on-light-mute); letter-spacing:.06em; }}
 .v-cta{{ margin-top:2em; }}
@@ -358,7 +361,7 @@ a:focus-visible, button:focus-visible{{ outline:3px solid var(--gold); outline-o
 
   <section class="v-index s-dark">
     <div class="wrap">
-      <h2>掲載中の{count}名</h2>
+      <h2>ここまでに届いた言葉</h2>
       <div class="tiles rv">
 {tiles}
       </div>
