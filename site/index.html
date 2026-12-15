@@ -649,7 +649,9 @@ p:last-child{ margin-bottom:0; }
   font-size:clamp(22px,2.8vw,30px); line-height:1.5; letter-spacing:.04em; color:#fff;
   word-break:keep-all; overflow-wrap:break-word;
 }
-.vp-body{ font-size:16px; line-height:1.95; color:var(--on-dark); }
+.vp-body{ font-size:16px; line-height:1.95; color:var(--on-dark); text-wrap:pretty; }
+/* 文節の途中で折り返さないための印（長めの一文だけに付ける） */
+.vp-body .nb{ white-space:nowrap; }
 .vp-who{ font-size:14.5px; letter-spacing:.06em; color:var(--gold-2); margin-top:auto; }
 
 /* =========================================================
@@ -1195,7 +1197,7 @@ tbody tr.in{ opacity:1; transform:none; }
       <div class="sec-head rv">
         <span class="sec-num">Voices</span>
         <h2 class="sec-title">慶應ラクロスを、<br>それぞれの場所から。</h2>
-        <p class="thin">現役の主将、指導陣、OB・OGの皆様から届いた言葉を順にお伝えしています。</p>
+        <p class="thin">現役の主将・副将、指導陣、OB・OGの皆様から届いた言葉を順にお伝えしています。</p>
       </div>
 
       <div class="voice-picks stagger">
@@ -1208,6 +1210,16 @@ tbody tr.in{ opacity:1; transform:none; }
           <span class="vp-line">「全層優勝」</span>
           <span class="vp-body">180人誰1人欠けても届かない景色を、私たちは本気で目指しています。</span>
           <span class="vp-who">2026年度 女子部主将　矢嶋 千穂</span>
+        </a>
+        <a class="voice-pick" href="voices/#yamazaki-shoei">
+          <span class="vp-line">「真の日本一を<wbr>掴み取るために」</span>
+          <span class="vp-body"><span class="nb">社会人を打ち破り、</span><span class="nb">真の頂点に立つ</span><span class="nb">その瞬間まで、</span><span class="nb">僕たちの戦いは</span><span class="nb">続きます。</span></span>
+          <span class="vp-who">2026年度 男子部副将　山崎 将英</span>
+        </a>
+        <a class="voice-pick" href="voices/#fukuda-tenma">
+          <span class="vp-line">「役割への誇りと挑戦」</span>
+          <span class="vp-body"><span class="nb">互いに高め合う</span><span class="nb">日々の積み重ねこそが、</span><span class="nb">勝負どころで</span><span class="nb">信じ合える組織を</span><span class="nb">つくると</span><span class="nb">確信しています。</span></span>
+          <span class="vp-who">2026年度 男子部副将　福田 天真</span>
         </a>
       </div>
 
